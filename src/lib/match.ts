@@ -47,3 +47,15 @@ export function shuffle<T>(xs: T[]): T[] {
   }
   return a;
 }
+
+/** Ways a song title might reasonably be typed: drops "- Remastered 2011", "(feat. X)" and other brackets. */
+export function titleVariants(title: string): string[] {
+  const noDash = title.replace(/\s+-\s+.*$/, '');
+  const noTagged = noDash.replace(/\s*[([][^)\]]*\b(feat|ft|with|remaster|remastered|version|edit|live|mono|stereo|mix|from|radio)\b[^)\]]*[)\]]/gi, '');
+  const noBrackets = noDash.replace(/\s*[([][^)\]]*[)\]]/g, '');
+  return [...new Set([title, noDash, noTagged, noBrackets].map((s) => s.trim()).filter(Boolean))];
+}
+
+export function displayTitle(title: string) {
+  return titleVariants(title)[2] ?? title;
+}

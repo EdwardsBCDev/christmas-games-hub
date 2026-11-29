@@ -4,6 +4,7 @@ import { createRoom, normaliseCode } from './room';
 import { HostScreen } from './ui/HostScreen';
 import { PlayerScreen } from './ui/PlayerScreen';
 import { Btn } from './ui/common';
+import { finishSignIn } from './music/spotify';
 
 export function navigate(path: string) {
   history.pushState({}, '', path);
@@ -23,6 +24,7 @@ function usePath() {
 export function App() {
   const path = usePath();
   const [, kind, code] = path.split('/');
+  if (kind === 'spotify-callback') return <SpotifyCallback />;
   if (kind === 'tv' && code) return <HostScreen code={normaliseCode(code)} />;
   if (kind === 'join' && code) return <PlayerScreen code={normaliseCode(code)} />;
   return <Home />;
@@ -67,4 +69,9 @@ function Home() {
       {store.mode === 'local' && <p className="muted small">Local test mode: rooms only work between tabs in this browser.</p>}
     </div>
   );
+}
+
+function SpotifyCallback() {
+  useEffect(() => { finishSignIn().then((back) => navigate(back)); }, []);
+  return <div className="home"><p className="display big">Connecting Spotify…</p></div>;
 }

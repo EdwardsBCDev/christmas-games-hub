@@ -13,7 +13,7 @@ from every game add up in the **Festive Cup**.
 | Most Likely To | Prototype | Secret votes, with points for agreeing with the room. Needs 3+ players. |
 | Fake Out | Prototype | Write a fake answer, then spot the real one. Needs 3+ players. |
 | Tune Trivia | Linked | Opens the existing Tune Trivia app if `VITE_TUNE_TRIVIA_URL` is set. Moves in later. |
-| Quick Fire Tunes | Coming soon | Heardle-style, using Spotify playback from Tune Trivia. |
+| Quick Fire Tunes | Prototype | Heardle-style: 1s, 2s, 5s then 10s clips; type artist and song. The TV signs in to Spotify and becomes the speaker. Has a silent demo playlist for testing. |
 
 All questions and prompts live in `src/content/` as plain lists, so they're easy to add to.
 
@@ -31,6 +31,15 @@ For real play across phones, copy `.env.example` to `.env.local` and fill in the
 values (the Tune Trivia project is fine: this app keeps its data under `/hub`, separate
 from Tune Trivia's `/rooms`). Then add the rules in `database.rules.json` to the
 Realtime Database rules, alongside the existing `rooms` rule.
+
+## Spotify (Quick Fire Tunes)
+
+1. Set `VITE_SPOTIFY_CLIENT_ID` (Tune Trivia's Spotify app is fine).
+2. In the Spotify developer dashboard, add `https://YOUR-DOMAIN/spotify-callback` as a Redirect URI.
+3. On the TV, open Quick Fire Tunes and sign in with the Premium account. Spotify's 2026 rules mean the
+   game can only read playlists that account **owns or collaborates on**, so build party playlists there
+   (add the kids as collaborators so they can add songs).
+4. Music plays from the TV's browser by default. You can pick another Spotify device (e.g. a speaker) instead.
 
 ## Deploy on Coolify
 
