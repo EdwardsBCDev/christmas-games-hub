@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Toon twin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8e1c27">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Nunito:wght@500;700;900&display=swap">
+<style>
+/* A little theatre: red curtains, teal stage, gold mirror. One palette in both themes. */
+:root{color-scheme:dark;--stage:#0f4a52;--deep:#0a343b;--red:#c62f36;--gold:#f6bd3c;--cream:#fff3d9;--ink:#10292d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--cream);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Chango,Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}button,input{font:inherit}button,.btn{cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.wrap{width:min(100% - 32px,720px);margin-inline:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.show{position:relative;overflow:hidden;padding:0 0 30px;background:radial-gradient(ellipse 75% 60% at 50% 45%,#23808a,var(--stage) 75%)}
+.drape{display:block;width:100%;height:84px}
+.side{position:absolute;top:0;bottom:0;width:max(9vw,34px);background:repeating-linear-gradient(90deg,#8e1c27 0 7px,#c62f36 13px 19px,#a5232d 26px)}
+.side.l{left:0;border-radius:0 0 60% 0}.side.r{right:0;border-radius:0 0 0 60%}
+.head{position:relative;text-align:center;padding-top:14px}
+h1{font-size:clamp(34px,10vw,52px)}
+.head p{margin-top:8px;max-width:30ch;margin-inline:auto}
+.mirror{position:relative;display:block;width:min(68vw,300px);aspect-ratio:300/340;margin:18px auto 0;cursor:pointer}
+.mirror svg{position:absolute;inset:0;width:100%;height:100%}
+.glass{position:absolute;left:12%;top:14%;width:76%;height:72%;border-radius:50%;overflow:hidden;background:linear-gradient(150deg,#d9f3ee,#79bcc0);display:grid;place-items:center;color:var(--ink);text-align:center;font-weight:900;line-height:1.25}
+.glass img{width:100%;height:100%;object-fit:cover;display:block}
+.glass span{padding:0 18%}
+.busy .glass::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffffb0 50%,transparent 65%);animation:sweep 1.3s linear infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.mirror:has(+ input:focus-visible){outline:3px solid #fff;outline-offset:4px;border-radius:40px}
+#photo{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<header class="show">
+  <svg class="drape" viewBox="0 0 400 84" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0H400V46Q367 84 333 46Q300 84 267 46Q233 84 200 46Q167 84 133 46Q100 84 67 46Q33 84 0 46Z" fill="#8e1c27"/>
+    <path d="M0 0H400V34Q367 72 333 34Q300 72 267 34Q233 72 200 34Q167 72 133 34Q100 72 67 34Q33 72 0 34Z" fill="#c62f36"/>
+    <path d="M0 34Q33 72 67 34Q100 72 133 34Q167 72 200 34Q233 72 267 34Q300 72 333 34Q367 72 400 34" fill="none" stroke="#f6bd3c" stroke-width="5"/>
+  </svg>
+  <div class="side l"></div><div class="side r"></div>
+  <div class="head wrap">
+    <h1>Toon twin</h1>
+    <p>Who’s your animated doppelgänger?</p>
+    <label class="mirror" id="mirror" for="photo">
+      <svg viewBox="0 0 300 340" aria-hidden="true">
+        <path d="M96 304H204L224 336H76Z" fill="#b97718"/><path d="M96 304H204L209 312H91Z" fill="#f6bd3c"/>
+        <ellipse cx="150" cy="170" rx="138" ry="146" fill="#b97718"/>
+        <ellipse cx="147" cy="166" rx="135" ry="143" fill="#f6bd3c"/>
+        <ellipse cx="150" cy="170" rx="121" ry="129" fill="#8c5510"/>
+        <path d="M150 2l13 24 27 5-19 20 4 27-25-12-25 12 4-27-19-20 27-5Z" fill="#fff3d9" stroke="#b97718" stroke-width="4" stroke-linejoin="round"/>
+        <g fill="#c62f36"><circle cx="20" cy="170" r="8"/><circle cx="276" cy="170" r="8"/><circle cx="54" cy="70" r="7"/><circle cx="242" cy="70" r="7"/><circle cx="54" cy="270" r="7"/><circle cx="242" cy="270" r="7"/></g>
+      </svg>
+      <span class="glass" id="glass"><span>Tap to add a photo</span></span>
+    </label>
+    <input type="file" id="photo" accept="image/*">
+  </div>
+</header>
+
+<style>
+.panel{background:var(--deep);padding-block:22px 26px}
+.panel .wrap{display:grid;gap:16px}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+legend,.lab{font-weight:900;margin-bottom:6px;padding:0;display:block}
+.opt input{position:absolute;opacity:0}
+.opt span{display:grid;place-items:center;min-height:48px;padding:6px 10px;border-radius:14px;border:2px solid #4d8a90;text-align:center;font-weight:700;line-height:1.2;cursor:pointer}
+.opt input:checked+span{background:var(--cream);border-color:var(--cream);color:var(--ink)}
+.opt input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+.field{width:100%;min-height:48px;border-radius:14px;border:2px solid #4d8a90;background:var(--stage);color:var(--cream);padding:8px 14px}
+.field::placeholder{color:#a9cdcf}
+.go{min-height:58px;border:0;border-radius:18px;background:var(--gold);color:var(--ink);font-weight:900;font-size:20px;box-shadow:0 5px 0 #b97718}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b97718}
+.go:disabled{opacity:.6;cursor:default}
+#msg,#gmsg{font-weight:700}#msg:empty,#gmsg:empty{display:none}
+.small{font-size:14px;color:#bcdcdd}
+</style>
+<section class="panel" id="gate" hidden><form class="wrap" id="login">
+  <div><label class="lab" for="pass">Family password</label><input class="field" id="pass" type="password" autocomplete="current-password" required></div>
+  <button class="go" type="submit">Come in</button>
+  <p id="gmsg" role="status"></p>
+</form></section>
+<section class="panel" id="game" hidden><div class="wrap">
+  <fieldset><legend>Search in</legend>
+    <label class="opt"><input type="radio" name="pool" id="pool-disney" value="disney" checked><span>Disney and Pixar</span></label>
+    <label class="opt"><input type="radio" name="pool" id="pool-any" value="any"><span>Any animation</span></label>
+  </fieldset>
+  <div><label class="lab" for="name">Who is it? (optional)</label><input class="field" id="name" maxlength="40" autocomplete="off" placeholder="Name, or leave blank for a group"></div>
+  <button class="go" id="go" type="button">Find the twin</button>
+  <p id="msg" role="status"></p>
+  <p class="small">Works with one person, a group or a pet. Claude looks at the photo to make the match. The cast list below stays on this phone.</p>
+</div></section>
+
+<style>
+#out{display:grid}
+.res{background:var(--c);color:var(--t);padding-block:30px}
+.res .wrap{display:grid;gap:12px}
+.res h2{font-size:clamp(34px,10.5vw,52px);overflow-wrap:break-word}
+.who{font-weight:900}.film{font-weight:700}
+.res ul{margin:2px 0;padding-left:1.2em}.res li{margin-block:4px}
+.score{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;font-weight:900}
+.bar{height:16px;border-radius:9px;border:2px solid currentColor;overflow:hidden}.bar i{display:block;height:100%;background:currentColor}
+.line{font-weight:900;font-size:19px;line-height:1.35}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border-radius:14px;border:2px solid currentColor;background:none;color:inherit;font-weight:900;text-decoration:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.duo figure{margin:0;display:grid;gap:6px;text-align:center;font-weight:900;line-height:1.2;align-content:start}
+.frame{position:relative;display:grid;place-items:center;aspect-ratio:3/4;border-radius:18px;overflow:hidden;border:5px solid var(--gold);background:var(--cream);color:var(--ink)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+label.frame{cursor:pointer;padding:12px;font-size:16px}
+.frame input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.frame:focus-within{outline:3px solid currentColor;outline-offset:3px}
+.how{font-size:15px;font-weight:700}
+.again{padding-block:20px;background:var(--deep)}
+.cast{padding-block:32px 48px}
+.cast h2{font-size:28px;margin-bottom:14px}
+.cast ol{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:18px 14px}
+.cast li{text-align:center;line-height:1.25}
+.pair{display:flex;border-radius:16px;overflow:hidden;border:4px solid var(--gold);margin-bottom:8px;gap:3px;background:var(--gold)}
+.cast img{display:block;flex:1;width:50%;height:100%;object-fit:cover}.pair{aspect-ratio:3/2}
+.cast b{display:block;font-weight:900}
+</style>
+<main id="main" hidden>
+  <div id="out" aria-live="polite"></div>
+  <div class="again" id="again" hidden><div class="wrap"><button class="btn" id="retry" type="button">Not convinced? Try a different match</button></div></div>
+  <section class="cast wrap"><h2>The family cast</h2>
+    <p id="none">Everyone you match appears here with their twin.</p>
+    <ol id="list"></ol>
+    <button class="btn" id="clear" type="button" hidden>Clear the cast</button>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id),KEY='toon-twin-v1';
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const str=(v,n)=>String(v??'').slice(0,n);
+let blob=null,photo=null,run=0,seen=[],busy=false,cast=[];
+try{const c=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(c))cast=c}catch{}
+
+const say=t=>{$('msg').textContent=t};
+const drawCast=()=>{
+  $('list').replaceChildren(...cast.map(c=>{const li=el('li');
+    const pr=el('div','pair');[c.pic,c.twinPic].forEach(u=>{if(okPic(u)){const i=el('img');i.referrerPolicy='no-referrer';i.onerror=()=>i.remove();i.src=u;i.alt='';pr.append(i)}});
+    if(pr.childElementCount)li.append(pr);
+    li.append(el('b','',c.who),el('span','',c.twin));return li}));
+  $('none').hidden=cast.length>0;$('clear').hidden=!cast.length};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cast))}catch{}};
+
+const shrink=(img,max)=>{const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=Math.min(1,max/Math.max(w,h)),c=el('canvas');
+  c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c};
+const jpeg=c=>c.toDataURL('image/jpeg',.8);
+/* In a group photo, cut out the one person, with room to spare around the box Claude gives. */
+const crop=box=>{
+  const q=Array.isArray(box)?box.map(Number):[];
+  if(q.length!==4||q.some(v=>!(v>=0&&v<=1))||q[2]<.02||q[3]<.02)return photo;
+  const W=photo.width,H=photo.height;let h=q[3]*H*1.4,w=Math.max(q[2]*W*1.4,h*.75);h=Math.max(h,w/.75);
+  w=Math.min(w,W);h=Math.min(h,H);
+  const x=Math.max(0,Math.min(W-w,(q[0]+q[2]/2)*W-w/2)),y=Math.max(0,Math.min(H-h,(q[1]+q[3]/2)*H-h/2)),c=el('canvas');
+  c.width=Math.round(w);c.height=Math.round(h);c.getContext('2d').drawImage(photo,x,y,w,h,0,0,c.width,c.height);return c};
+const open=async f=>{const i=el('img');i.src=URL.createObjectURL(f);await i.decode();return i};
+
+$('photo').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||busy)return;
+  try{const img=await open(f),c=shrink(img,1200);img.alt='Your photo';
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));if(!b)throw 0;
+    blob=b;photo=c;run=Date.now();seen=[];
+    $('glass').replaceChildren(img);$('out').replaceChildren();$('again').hidden=true;$('name').value='';say('');
+  }catch{say('That photo wouldn’t open. Try a JPEG or PNG, or a screenshot of it.')}
+});
+
+const base64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
+const post=async(path,body)=>{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error('x'),{code:j.error});return j};
+const okPic=u=>/^data:image\/jpeg|^https:\/\/(static\.wikia\.nocookie\.net|upload\.wikimedia\.org|s4\.anilist\.co)\//.test(u);
+
+const card=m=>{
+  const hex=/^#[0-9a-f]{6}$/i.test(m.colour)?m.colour:'#f6bd3c';
+  const [r,g,b]=[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});
+  const lum=.2126*r+.7152*g+.0722*b;
+  const s=el('section','res'),w=el('div','wrap');s.style.setProperty('--c',hex);s.style.setProperty('--t',lum>.179?'#000':'#fff');
+  const n=Math.max(0,Math.min(100,Math.round(Number(m.score)||75)));
+  const bar=el('div','bar'),i=el('i');i.style.width=n+'%';bar.append(i);
+  const sc=el('div','score');sc.append(bar,el('span','',n+'% match'));
+  const ul=el('ul');(Array.isArray(m.reasons)?m.reasons:[]).slice(0,4).forEach(x=>ul.append(el('li','',str(x,160))));
+  const a=el('a','btn','See pictures of '+m.character);a.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(m.character+' '+m.title);a.target='_blank';a.rel='noopener';
+  const p=el('p');p.append(a);
+  const duo=el('div','duo'),f1=el('figure'),f2=el('figure'),b1=el('div','frame'),b2=el('label','frame'),mine=el('img'),pick=el('input');
+  mine.src=jpeg(m.cut);mine.alt='Your photo of '+m.who;b1.append(mine);f1.append(b1,el('figcaption','',m.who));
+  pick.type='file';pick.accept='image/*';pick.setAttribute('aria-label','Add a picture of '+m.character);
+  b2.append(el('span','','Tap to add '+m.character+'’s picture'),pick);f2.append(b2,el('figcaption','',m.character));duo.append(f1,f2);
+  const how=el('p','how','');
+  const wait=b2.querySelector('span'),pics=(Array.isArray(m.pics)?m.pics:[]).filter(okPic);wait.textContent='Finding '+m.character+'…';
+  const next=()=>{const u=pics.shift();
+    if(!u){wait.textContent='Tap to add '+m.character+'’s picture';how.textContent='No picture turned up this time. Use the button below to find one, save it, then tap the empty frame.';return}
+    const i=el('img');i.referrerPolicy='no-referrer';i.alt=m.character;i.onload=()=>{if(b2.querySelector('img'))return;b2.insertBefore(i,pick);how.textContent='Wrong picture? Tap it to use your own.';m.entry.twinPic=u;save();drawCast()};i.onerror=next;i.src=u};
+  next();
+  pick.addEventListener('change',async()=>{const f=pick.files[0];pick.value='';if(!f)return;
+    try{const c=shrink(await open(f),900),i=el('img');i.src=jpeg(c);i.alt=m.character;b2.querySelector('img')?.remove();b2.insertBefore(i,pick);
+      how.textContent='Tap the picture to change it.';m.entry.twinPic=jpeg(shrink(c,260));save();drawCast()}
+    catch{how.textContent='That picture wouldn’t open. Try a JPEG or PNG, or take a screenshot of it.'}});
+  w.append(el('p','who',m.who+' is'),el('h2','',m.character),el('p','film',m.title),duo,how,p,sc,ul,el('p','line',str(m.line,260)));s.append(w);return s};
+
+const find=async retry=>{
+  if(busy)return;
+  if(!blob){say('Add a photo first: tap the mirror.');return}
+  busy=true;$('go').disabled=$('retry').disabled=$('photo').disabled=true;$('mirror').classList.add('busy');
+  $('go').textContent='Casting…';say('Looking through the character book.');
+  if(retry)$('mirror').scrollIntoView({block:'center'});
+  try{
+    const name=$('name').value.trim(),pool=document.querySelector('[name=pool]:checked').value;
+    const ans=await post('/api/match',{image:await base64(blob),pool,name,seen});
+    const ms=(Array.isArray(ans?.matches)?ans.matches:[]).filter(m=>m&&m.character).slice(0,8)
+      .map(m=>({...m,character:str(m.character,60),title:str(m.title,90),who:str(m.who,50)||name||'This star'}));
+    if(!ms.length){say('No one found in that photo. Try one with a clear face.');return}
+    if(ms.length===1&&name)ms[0].who=name;
+    seen.push(...ms.map(m=>m.character));
+    for(const m of ms){m.cut=ms.length>1?crop(m.box):photo;m.entry={run,who:m.who,twin:m.character,pic:jpeg(shrink(m.cut,260))}}
+    $('out').replaceChildren(...ms.map(card));$('again').hidden=false;say('');
+    if(retry)cast=cast.filter(c=>c.run!==run);
+    cast=[...ms.map(m=>m.entry),...cast].slice(0,40);save();drawCast();
+    $('out').scrollIntoView({block:'start'});
+  }catch(e){
+    if(e?.code==='signed_out'){gate(false);return}
+    say({daily_limit:'That’s all the matches for today. More tomorrow.',busy:'Claude is busy. Wait a minute and try again.',
+      bad_key:'The Claude API key isn’t working. Check it in Coolify.',not_set_up:'The app still needs its settings in Coolify.'}[e?.code]||'That didn’t work. Try again in a moment.');
+  }finally{
+    busy=false;$('go').disabled=$('retry').disabled=$('photo').disabled=false;$('mirror').classList.remove('busy');$('go').textContent='Find the twin';
+  }};
+$('go').addEventListener('click',()=>find(false));
+$('retry').addEventListener('click',()=>find(true));
+$('clear').addEventListener('click',()=>{cast=[];save();drawCast()});
+drawCast();
+
+const gate=on=>{$('gate').hidden=on;$('game').hidden=$('main').hidden=!on;$('photo').disabled=!on;$('mirror').style.pointerEvents=on?'':'none'};
+$('login').addEventListener('submit',async e=>{e.preventDefault();$('gmsg').textContent='';
+  try{await post('/api/login',{password:$('pass').value});$('pass').value='';gate(true)}
+  catch(x){$('gmsg').textContent={wrong:'That’s not the password.',slow_down:'Too many tries. Wait 15 minutes.',not_set_up:'The app still needs its settings in Coolify.'}[x.code]||'Couldn’t connect. Try again.'}});
+fetch('/api/me').then(r=>r.json()).then(j=>gate(j.in),()=>gate(false));
+}
+</script>
+</body>
+</html>
