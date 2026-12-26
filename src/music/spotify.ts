@@ -148,6 +148,17 @@ export async function connectTvSpeaker(): Promise<string> {
   return id;
 }
 
+export const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const DEV_KEY = 'qft-device';
+export const savedDevice = (): { id: string; name: string } | null => { try { return JSON.parse(localStorage.getItem(DEV_KEY) || 'null'); } catch { return null; } };
+export const saveDevice = (d: { id: string; name: string }) => localStorage.setItem(DEV_KEY, JSON.stringify(d));
+
+/** Best guess at "the TV" among the speakers Spotify can see. */
+export function pickTv(devs: { id: string; name: string; type: string }[]) {
+  const saved = savedDevice();
+  return devs.find((d) => saved && d.name === saved.name) ?? devs.find((d) => /tv/i.test(d.type)) ?? devs.find((d) => /\b(lg|tv|webos)\b/i.test(d.name)) ?? null;
+}
+
 export async function otherDevices(): Promise<{ id: string; name: string; type: string }[]> {
   const d = await api('/me/player/devices');
   return (d?.devices ?? []).filter((x: any) => x.id).map((x: any) => ({ id: x.id, name: x.name, type: x.type }));
@@ -165,9 +176,23 @@ async function position(): Promise<{ playing: boolean; ms: number } | null> {
 let currentDevice = '';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function spotifyPlayer(deviceId: string): MusicPlayer {
+export function spotifyPlayer(deviceId: string, deviceName = ''): MusicPlayer {
   currentDevice = deviceId;
-  const start = (t: Track, fromMs: number) => api(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, { method: 'PUT', body: JSON.stringify({ uris: [t.uri], position_ms: Math.max(0, Math.round(fromMs)) }) });
+  const lost = (e: unknown) => /404|NO_ACTIVE_DEVICE|Device not found/i.test(String(e));
+  /** The speaker id changes if the TV's Spotify app restarts. Find it again by name, wake it up, and carry on. */
+  const recover = async () => {
+    const devs = await otherDevices().catch(() => []);
+    const hit = devs.find((d) => d.id === deviceId) ?? (deviceName ? devs.find((d) => d.name === deviceName) : undefined) ?? (deviceId === sdkDeviceId ? undefined : pickTv(devs));
+    if (!hit) throw new Error(`Spotify can't see ${deviceName || 'the TV'} right now. Open the Spotify app on the TV (same account), then press Try again.`);
+    deviceId = hit.id; deviceName = hit.name; currentDevice = hit.id; saveDevice(hit);
+    await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [hit.id], play: false }) }).catch(() => {});
+    await sleep(900);
+  };
+  const raw = (t: Track, fromMs: number) => api(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, { method: 'PUT', body: JSON.stringify({ uris: [t.uri], position_ms: Math.max(0, Math.round(fromMs)) }) });
+  const start = async (t: Track, fromMs: number) => {
+    try { await raw(t, fromMs); }
+    catch (e) { if (!lost(e)) throw e; await recover(); await raw(t, fromMs); }
+  };
   const pause = async () => {
     if (sdkPlayer && deviceId === sdkDeviceId) await sdkPlayer.pause();
     else await api(`/me/player/pause?device_id=${encodeURIComponent(deviceId)}`, { method: 'PUT' }).catch(() => {});

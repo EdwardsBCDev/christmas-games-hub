@@ -162,7 +162,7 @@ function Host(props: GameProps) {
         {s.stage === 'guess' && <Btn kind="ghost" onClick={() => playerFor(s)?.playClip(song, song.startMs, STEPS[s.step] * 1000).catch(() => {})}>Replay clip</Btn>}
         {s.stage === 'guess' && <Btn kind="ghost" onClick={endStep}>Next clip now</Btn>}
         {s.stage === 'reveal' && <Btn onClick={next}>{s.i + 1 >= s.songs.length ? 'Final scores' : 'Next song'}</Btn>}
-        {!playerFor(s) && sp.signedIn() && <Btn kind="ghost" onClick={async () => { try { music = sp.spotifyPlayer(await sp.connectTvSpeaker()); setErr(''); } catch (e) { setErr(String(e)); } }}>Reconnect Spotify</Btn>}
+        {!playerFor(s) && sp.signedIn() && <Btn kind="ghost" onClick={async () => { try { const sv = sp.savedDevice(); if (sv) { const devs = await sp.otherDevices(); const hit = devs.find((x) => x.name === sv.name) ?? sp.pickTv(devs); if (!hit) throw new Error(`Spotify can't see ${sv.name}. Open Spotify on the TV and try again.`); music = sp.spotifyPlayer(hit.id, hit.name); } else music = sp.spotifyPlayer(await sp.connectTvSpeaker()); setErr(''); } catch (e) { setErr(String(e)); } }}>Reconnect Spotify</Btn>}
       </HostBar>
     </div>
   );
@@ -173,7 +173,7 @@ function Setup({ api, onError, err }: GameProps & { onError: (e: string) => void
   const signed = configured && sp.signedIn();
   const [lists, setLists] = useState<PlaylistInfo[] | null>(signed ? null : []);
   const [picked, setPicked] = useState<string[]>(signed ? [] : ['demo']);
-  const [device, setDevice] = useState('tv');
+  const [device, setDevice] = useState(sp.isIOS() ? '' : 'tv');
   const [devices, setDevices] = useState<{ id: string; name: string; type: string }[]>([]);
   const [mode, setMode] = useState<'start' | 'random'>('start');
   const [count, setCount] = useState(10);
@@ -182,9 +182,13 @@ function Setup({ api, onError, err }: GameProps & { onError: (e: string) => void
   useEffect(() => {
     if (!signed) return;
     sp.myPlaylists().then(setLists).catch((e) => { onError(String(e)); setLists([]); });
-    sp.otherDevices().then(setDevices).catch(() => {});
+    refreshDevices();
   }, [signed]);
 
+  const refreshDevices = () => sp.otherDevices().then((d) => {
+    setDevices(d);
+    setDevice((cur) => (cur && cur !== 'tv' && d.some((x) => x.id === cur)) || (cur === 'tv' && !sp.isIOS()) ? cur : (sp.pickTv(d)?.id ?? cur));
+  }).catch(() => {});
   const all = [...(lists ?? []), DEMO_PLAYLIST];
   const toggle = (id: string) => setPicked((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
 
@@ -194,7 +198,9 @@ function Setup({ api, onError, err }: GameProps & { onError: (e: string) => void
       let tracks: Track[] = [];
       const real = picked.filter((id) => id !== 'demo');
       if (real.length) {
-        music = sp.spotifyPlayer(device === 'tv' ? await sp.connectTvSpeaker() : device);
+        if (!device) throw new Error('Pick a speaker first. On an iPad, open the Spotify app on the LG TV, then press Refresh.');
+        if (device === 'tv') music = sp.spotifyPlayer(await sp.connectTvSpeaker());
+        else { const dv = devices.find((x) => x.id === device); if (dv) sp.saveDevice({ id: dv.id, name: dv.name }); music = sp.spotifyPlayer(device, dv?.name); }
         for (const id of real) tracks.push(...(await sp.playlistTracks(id)));
       } else {
         music = demoPlayer;
@@ -253,10 +259,17 @@ function Setup({ api, onError, err }: GameProps & { onError: (e: string) => void
             <label className="field">
               <span>Play the music on</span>
               <select value={device} onChange={(e) => setDevice(e.target.value)}>
-                <option value="tv">This TV (recommended)</option>
+                {!sp.isIOS() && <option value="tv">This browser (works on Chrome)</option>}
+                {sp.isIOS() && !devices.length && <option value="">No speakers found yet</option>}
                 {devices.map((d) => <option key={d.id} value={d.id}>{d.name} ({d.type})</option>)}
               </select>
             </label>
+          )}
+          {signed && (
+            <div className="row gap-s wrap">
+              <Btn kind="ghost" onClick={refreshDevices}>Refresh speakers</Btn>
+              {sp.isIOS() && <span className="muted small">On the iPad: open the Spotify app on the LG TV (same account), then press Refresh.</span>}
+            </div>
           )}
           {signed && <Btn kind="quiet" onClick={() => { sp.signOut(); location.reload(); }}>Sign out of Spotify</Btn>}
         </div>
